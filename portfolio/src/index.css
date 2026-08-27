@@ -1,0 +1,4 @@
+:root { font-family: 'Trebuchet MS', Arial, sans-serif; color: #f0f2fa; background: #080d1d; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea { font-family: inherit; }

@@ -21,6 +21,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [formState, setFormState] = useState('idle')
+  const [formError, setFormError] = useState('')
 
   useEffect(() => {
     const sections = [...document.querySelectorAll('main section[id]')]
@@ -36,16 +37,42 @@ function App() {
   }, [])
 
   const navigate = (id) => { setMenuOpen(false); setActiveSection(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
-  const submitForm = (event) => { event.preventDefault(); setFormState('loading'); window.setTimeout(() => setFormState('success'), 700) }
+const submitForm = async (event) => {
+  event.preventDefault()
+  setFormState('loading')
+  setFormError('')
 
+  const data = Object.fromEntries(new FormData(event.target).entries())
+
+  try {
+    const res = await fetch('http://localhost:5000/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    const result = await res.json().catch(() => ({}))
+
+    if (res.ok && result.success) {
+      setFormState('success')
+      event.target.reset()
+    } else {
+      setFormState('error')
+      setFormError(result.message || 'Something went wrong. Please try again.')
+    }
+  } catch (err) {
+    setFormState('error')
+    setFormError('Could not reach the server. Please make sure the backend is running.')
+  }
+}
   return (
     <div className="app dark">
       <header className="site-header"><button className="brand" onClick={() => navigate('home')}>Portfolio</button><nav className={menuOpen ? 'nav open' : 'nav'}>{[['home', 'Home'], ['about', 'About'], ['projects', 'Projects'], ['contact', 'Contact']].map(([id, label]) => <button key={id} className={activeSection === id ? 'active' : ''} onClick={() => navigate(id)}>{label}</button>)}</nav><div className="header-actions"><button className="menu-button" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '×' : '☰'}</button></div></header>
       <main>
         <section id="home" className="hero-section"><div className="hero-copy"><h1><strong>Nidhi U Kulal,</strong></h1><p className="hero-subtitle"><em>Computer Science Student x Tech Enthusiast</em></p><p className="hero-text">Hey, I'm Nidhi, a Computer Science Engineering Student passionate about learning, building websites, and working on practical software projects. I focus on developing clean web applications, understanding databases, and applying my coding skills to create real-world solutions. Nice to virtually meet you.</p><p className="hero-text">Apart from my coursework and web development, I am deeply passionate about cybersecurity. I also enjoy participating in hackathons, experimenting with new tools, and collaborating on student projects. It'll be nice to connect with you via the social links below.</p><div className="social-row"><a className="social-icon" href="https://github.com/Nidhikulal" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><SocialIcon name="GitHub" /></a><a className="social-icon" href="https://www.linkedin.com/in/nidhi-u-kulal-891186330" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><SocialIcon name="LinkedIn" /></a><a className="social-icon" href="https://www.instagram.com/nidhiii_kulal?igsi=ODRiN3dleDlhd2d5" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><SocialIcon name="Instagram" /></a></div></div><div className="code-visual"><img src={profilePhoto} alt="Nidhi U Kulal" /></div></section>
-        <section id="about" className="content-section about-section"><div className="technical-skills-heading"><h2>Technical Skills</h2></div><div className="technical-skills-grid">{technicalSkills.map((name) => <article className="technical-skill-card" key={name}><h3>{name}</h3></article>)}</div><h3 className="technology-stacks-title">Technology stacks</h3><div className="skill-grid">{skills.map((skill) => <div className="skill-group" key={skill.group}><h3>{skill.group}</h3><div>{skill.items.map((item) => <span key={item} title={`${item} — technology in my toolkit`}>{item}</span>)}</div></div>)}</div></section>
-        <section id="projects" className="content-section projects-section"><div className="section-heading"><div><h2 className="projects-title">My Projects</h2></div></div><div className="project-stack">{projects.map((project) => <article className="project-card" key={project.id}><span className="project-sparkle sparkle-one" aria-hidden="true">✦</span><span className="project-sparkle sparkle-two" aria-hidden="true">✦</span><span className="project-sparkle sparkle-three" aria-hidden="true">✦</span><h3>{project.title}</h3><p>{project.description}</p><div className="project-tags">{project.tech.map((tech) => <span key={tech}>{tech}</span>)}</div></article>)}</div></section>
-        <section id="contact" className="content-section contact-section"><div className="contact-grid"><div><h2>Contact Me</h2><p className="large-copy"><em>I’m always open to learning, connecting, and exploring new opportunities. Let’s connect!</em></p><div className="contact-details"><a href="mailto:nidhikulal2@gmail.com"><small>Email</small><strong>nidhikulal2@gmail.com ↗</strong></a><a href="https://www.linkedin.com/in/nidhi-u-kulal-891186330" target="_blank" rel="noreferrer"><small>LinkedIn</small><strong>View profile ↗</strong></a><div><small>Location</small><strong>Mangalore, Karnataka, India</strong></div></div></div><form onSubmit={submitForm}><label>Name<input required name="name" placeholder="Your name" /></label><label>Email<input required type="email" name="email" placeholder="you@example.com" /></label><label>Subject<input required name="subject" placeholder="How can I help?" /></label><label>Message<textarea required name="message" rows="4" placeholder="Tell me a little about it..." /></label><button className="primary-button" disabled={formState === 'loading'}>{formState === 'loading' ? 'Sending...' : 'Send message ↗'}</button>{formState === 'success' && <p className="form-success">Thanks, your message is ready to be connected.</p>}</form></div></section>
+        <section id="about" className="content-section about-section"><div className="technical-skills-heading"><h2>Technical Skills</h2></div><div className="technical-skills-grid">{technicalSkills.map((name) => <article className="technical-skill-card" key={name}><h3>{name}</h3></article>)}</div><h3 className="technology-stacks-title">Technology stacks</h3><div className="skill-grid">{skills.map((skill) => <div className={`skill-group ${skill.group.toLowerCase()}`} key={skill.group}><h3>{skill.group}</h3><div>{skill.items.map((item) => <span key={item} title={`${item} — technology in my toolkit`}>{item}</span>)}</div></div>)}</div></section>
+        <section id="projects" className="content-section projects-section"><div className="section-heading"><div><h2 className="projects-title">My Projects</h2></div></div><div className="project-stack">{projects.map((project) => <article className="project-card" key={project.id}><span className="project-sparkle sparkle-one" aria-hidden="true"></span><span className="project-sparkle sparkle-two" aria-hidden="true"></span><span className="project-sparkle sparkle-three" aria-hidden="true"></span><h3>{project.title}</h3><p>{project.description}</p><div className="project-tags">{project.tech.map((tech) => <span key={tech}>{tech}</span>)}</div></article>)}</div></section>
+        <section id="contact" className="content-section contact-section"><div className="contact-grid"><div><h2>Contact Me</h2><p className="large-copy"><em>I’m always open to learning, connecting, and exploring new opportunities. Let’s connect!</em></p><div className="contact-details"><a href="mailto:nidhiuk2006@gmail.com"><small>Email</small><strong>nidhiuk2006@gmail.com ↗</strong></a><a href="https://www.linkedin.com/in/nidhi-u-kulal-891186330" target="_blank" rel="noreferrer"><small>LinkedIn</small><strong>View profile ↗</strong></a><div><small>Location</small><strong>Mangalore, Karnataka, India</strong></div></div></div><form onSubmit={submitForm}><label>Name<input required name="name" placeholder="Your name" /></label><label>Email<input required type="email" name="email" placeholder="you@example.com" /></label><label>Subject<input required name="subject" placeholder="How can I help?" /></label><label>Message<textarea required name="message" rows="4" placeholder="Tell me a little about it..." /></label><button className="primary-button" disabled={formState === 'loading'}>{formState === 'loading' ? 'Sending...' : 'Send message ↗'}</button>{formState === 'success' && <p className="form-success">Thanks! Your message has been sent — I'll get back to you soon.</p>}
+        {formState === 'error' && <p className="form-error">{formError}</p>}</form></div></section>
       </main>
       <footer><div><button className="brand" onClick={() => navigate('home')}>Portfolio</button><p>Building. Learning. Creating.</p></div><p>© 2026 Nidhi U Kulal. All rights reserved.</p></footer>
     </div>

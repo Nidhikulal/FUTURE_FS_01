@@ -45,7 +45,7 @@ const submitForm = async (event) => {
   const data = Object.fromEntries(new FormData(event.target).entries())
 
   try {
-    const res = await fetch('http://192.168.1.102:5000/api/contact', {
+    const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),

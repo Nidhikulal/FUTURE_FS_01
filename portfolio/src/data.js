@@ -3,7 +3,7 @@ export const skills = [
 	{ group: 'Frontend', items: ['HTML', 'CSS', 'React', 'Tailwind CSS', 'Vite'] },
 	{ group: 'Backend', items: ['Node.js', 'Express.js'] },
 	{ group: 'Database', items: ['MySQL', 'MongoDB'] },
-	{ group: 'Tools', items: ['Git', 'GitHub', 'VS Code', 'Figma'] },
+	{ group: 'Tools', items: ['Git', 'GitHub', 'Figma'] },
 ]
 
 export const projects = [
